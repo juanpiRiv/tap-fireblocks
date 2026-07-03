@@ -5,7 +5,13 @@ from __future__ import annotations
 from singer_sdk import Tap
 from singer_sdk import typing as th
 
-from tap_fireblocks.streams import TransactionsStream
+from tap_fireblocks.streams import (
+    ExchangeAccountsStream,
+    NetworkConnectionsStream,
+    TransactionsStream,
+    VaultAccountsStream,
+    VaultAssetsStream,
+)
 
 
 class TapFireblocks(Tap):
@@ -20,8 +26,14 @@ class TapFireblocks(Tap):
         th.Property("start_date", th.DateType),
     ).to_dict()
 
-    def discover_streams(self) -> list[TransactionsStream]:
-        return [TransactionsStream(self)]
+    def discover_streams(self) -> list:
+        return [
+            TransactionsStream(self),
+            VaultAccountsStream(self),
+            VaultAssetsStream(self),
+            NetworkConnectionsStream(self),
+            ExchangeAccountsStream(self),
+        ]
 
 
 if __name__ == "__main__":
