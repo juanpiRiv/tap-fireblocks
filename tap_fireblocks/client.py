@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import parse_qs, urlparse
+
 from singer_sdk.streams import RESTStream
 
 from tap_fireblocks.auth import FireblocksAuthenticator
@@ -23,8 +25,15 @@ class FireblocksStream(RESTStream):
         return NextPageHeaderPaginator()
 
     def get_url_params(self, context, next_page_token) -> dict:
-        # When next_page_token is set, the paginator returns the full URL from
-        # the next-page header. The request building should use it directly.
-        # TODO: override build_prepared_request or prepare_request to use
-        # the full URL when next_page_token is present.
+        """Parse pagination params from the next-page URL.
+
+        Fireblocks returns a full URL in the ``next-page`` response header.
+        When present, extract its query parameters so the next request uses
+        the correct cursor.
+        """
+        if next_page_token and next_page_token.startswith("http"):
+            parsed = urlparse(next_page_token)
+            qs = parse_qs(parsed.query)
+            # parse_qs returns lists; flatten to single values
+            return {k: v[0] for k, v in qs.items()}
         return {}
