@@ -15,5 +15,8 @@ class NextPageHeaderPaginator(BaseAPIPaginator[str | None]):
     def __init__(self) -> None:
         super().__init__(None)
 
+    def has_more(self, response) -> bool:
+        return self.get_next(response) is not None
+
     def get_next(self, response) -> str | None:
         return response.headers.get("next-page") or None

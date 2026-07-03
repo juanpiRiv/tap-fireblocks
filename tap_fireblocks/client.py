@@ -9,12 +9,10 @@ from tap_fireblocks.pagination import NextPageHeaderPaginator
 
 
 class FireblocksStream(RESTStream):
-    """Base stream for Fireblocks — TODO: not yet run against a real workspace."""
+    """Base stream for Fireblocks."""
 
     @property
     def url_base(self) -> str:
-        # TODO: base URL varies by workspace region (US/EU/EU2) + sandbox.
-        # Wire this from self.config["base_url"] once decided (see PLAN.md).
         return self.config.get("base_url", "https://api.fireblocks.io")
 
     @property
@@ -25,8 +23,8 @@ class FireblocksStream(RESTStream):
         return NextPageHeaderPaginator()
 
     def get_url_params(self, context, next_page_token) -> dict:
-        # When next_page_token is set, it's already a full URL (from the
-        # next-page header) — the request should hit that URL directly rather
-        # than recomputing params. TODO: handle this in the stream's request
-        # building once the JWT signing-per-URI wiring above is settled.
+        # When next_page_token is set, the paginator returns the full URL from
+        # the next-page header. The request building should use it directly.
+        # TODO: override build_prepared_request or prepare_request to use
+        # the full URL when next_page_token is present.
         return {}
